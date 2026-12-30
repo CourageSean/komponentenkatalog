@@ -1,13 +1,7 @@
 import { auth } from '@/server/auth'
+import { withBodyLimit } from '@/server/body-limit'
 
-const MAX_BODY_SIZE = 16_384
+const handle = (request: Request) => auth().handler(request)
 
-export function GET(request: Request) {
-  return auth().handler(request)
-}
-
-export async function POST(request: Request) {
-  // better-auth reads the whole body into memory
-  const size = Number(request.headers.get('content-length') ?? Infinity)
-  return size > MAX_BODY_SIZE ? new Response(null, { status: 413 }) : auth().handler(request)
-}
+export const GET = handle
+export const POST = withBodyLimit(handle)
