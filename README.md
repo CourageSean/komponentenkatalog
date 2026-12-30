@@ -20,7 +20,7 @@ Freigabe.
 
 - [`search.ts`](src/catalog/search.ts): Suche, Sortierung und die Trefferzahlen neben den Filtern, eine Abfrage für alle
   Filter zusammen. [`search.test.ts`](tests/db/search.test.ts) rechnet 200 zufällige Filter in TypeScript nach.
-- [`units.ts`](src/catalog/units.ts): rechnet Eingaben wie „0,05 THz“ um und fragt bei „1.550“ nach, ob 1550 oder 1,55
+- [`units.ts`](src/catalog/units.ts): rechnet Eingaben wie "0,05 THz" um und fragt bei "1.550" nach, ob 1550 oder 1,55
   gemeint ist.
 - [`schema/catalog.ts`](src/db/schema/catalog.ts): Tabellen mit Row Level Security für interne Teile, Entwürfe und Preise.
   Tests pro Rolle: [`permissions.test.ts`](tests/db/permissions.test.ts).
@@ -74,8 +74,8 @@ Jede Trefferliste gibt es mit denselben Parametern als JSON: `/?kategorie=modula
 | ohne Filter                     |  11 412 |  28 ms |                    23 ms |
 | eine Kategorie                  |   2 968 |  17 ms |                    24 ms |
 | drei Anforderungen              |     312 |  24 ms |                    39 ms |
-| Suche „laser 1550“              |     257 |  13 ms |                    14 ms |
-| Suche mit Tippfehler „elbfoton“ |     982 | 118 ms |                   116 ms |
+| Suche "laser 1550"              |     257 |  13 ms |                    14 ms |
+| Suche mit Tippfehler "elbfoton" |     982 | 118 ms |                   116 ms |
 
 ## Offen
 

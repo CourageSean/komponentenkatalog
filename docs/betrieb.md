@@ -50,7 +50,7 @@ alte Version stehen. Migrationen dürfen nichts entfernen, was die alte Version 
 Beim ersten Anmelden über den Identity Provider entsteht das Konto. Die Rolle kommt aus dem Claim `groups` im ID-Token:
 `katalog-redaktion` darf überarbeiten, `katalog-freigabe` darf freigeben, alle anderen lesen. Beide Gruppen müssen auf der
 obersten Ebene liegen. In Keycloak braucht der Client dafür einen Client Scope mit dem Namen `groups`, darin einen Mapper vom
-Typ „Group Membership“ mit dem Claim `groups`.
+Typ "Group Membership" mit dem Claim `groups`.
 
 Versuche bei der Anmeldung mit Passwort werden pro Adresse gezählt. Der Proxy davor muss `X-Forwarded-For` selbst setzen und
 darf den Wert aus der Anfrage nicht übernehmen.

@@ -33,7 +33,7 @@ Messbedingung. Die Abfragen in [`search.ts`](../src/catalog/search.ts) sind dadu
 
 Gefiltert wird nach garantierten Werten. Nennt ein Datenblatt nur einen typischen, zählt der.
 
-Wer „1530 bis 1565“ eingibt, bekommt Teile, die den ganzen Bereich abdecken. Bei einem Band reicht es, wenn das Teil in
+Wer "1530 bis 1565" eingibt, bekommt Teile, die den ganzen Bereich abdecken. Bei einem Band reicht es, wenn das Teil in
 dessen Mitte arbeitet: Verstärker für das L-Band hören bei etwa 1610 nm auf, das Band selbst geht bis 1625 nm. Ein Laser
 gehört zu dem Band, in dem seine Nennwellenlänge liegt.
 

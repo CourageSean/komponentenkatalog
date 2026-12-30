@@ -7,7 +7,7 @@ import { formatCount } from '@/lib/format'
 import { catalogHref } from '@/lib/links'
 
 export function describeTotal(filter: CatalogFilter, total: number, all: number): string {
-  const topic = filter.text ? ` zu „${filter.text}“` : ''
+  const topic = filter.text ? ` zu "${filter.text}"` : ''
   const isFiltered = filter.manufacturers.length > 0 || Object.keys(filter.requirements).length > 0
   if (all === 0) return `Keine Treffer${topic}`
   if (!isFiltered) return `${formatCount(all)} Treffer${topic}`
@@ -66,7 +66,7 @@ export function Obstacles({
         {helpful.map(({ text, hits, next }) => (
           <li key={text} className="flex items-baseline gap-4 py-2">
             <span className="w-16 text-right font-semibold">{formatCount(hits)}</span>
-            <span className="flex-1">ohne „{text}“</span>
+            <span className="flex-1">ohne "{text}"</span>
             <Link
               href={catalogHref(next, compared)}
               scroll={false}
