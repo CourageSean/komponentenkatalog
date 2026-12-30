@@ -50,7 +50,7 @@ function Form({ categories, manufacturers }: Props) {
         </label>
       </div>
       {(message || problems) && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className={message ? 'text-destructive text-sm' : 'sr-only'}>
           {message ?? 'Bitte die markierten Angaben prüfen.'}
         </p>
       )}
