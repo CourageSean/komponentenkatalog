@@ -1,0 +1,1573 @@
+{
+  "id": "cf7ac6ac-f1f5-4913-ac91-33f35ff9f508",
+  "prevId": "c507f85a-630d-4e5f-9857-66719ba7b5c1",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "auth.account": {
+      "name": "account",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "account_user_id_index": {
+          "name": "account_user_id_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "account_user_id_user_id_fk": {
+          "name": "account_user_id_user_id_fk",
+          "tableFrom": "account",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "user",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "auth.rate_limit": {
+      "name": "rate_limit",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_request": {
+          "name": "last_request",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rate_limit_key_unique": {
+          "name": "rate_limit_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "auth.session": {
+      "name": "session",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "session_user_id_index": {
+          "name": "session_user_id_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "session_user_id_user_id_fk": {
+          "name": "session_user_id_user_id_fk",
+          "tableFrom": "session",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "user",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "session_token_unique": {
+          "name": "session_token_unique",
+          "columns": [
+            "token"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "auth.user": {
+      "name": "user",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_verified": {
+          "name": "email_verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "user_role",
+          "typeSchema": "auth",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'reader'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "columns": [
+            "email"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "auth.verification": {
+      "name": "verification",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "verification_identifier_index": {
+          "name": "verification_identifier_index",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "catalog.category": {
+      "name": "category",
+      "schema": "catalog",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "singular": {
+          "name": "singular",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "category_slug_unique": {
+          "name": "category_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "category_read": {
+          "name": "category_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "catalog.category_parameter": {
+      "name": "category_parameter",
+      "schema": "catalog",
+      "columns": {
+        "category_id": {
+          "name": "category_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parameter_id": {
+          "name": "parameter_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "required": {
+          "name": "required",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "highlighted": {
+          "name": "highlighted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "category_parameter_category_id_category_id_fk": {
+          "name": "category_parameter_category_id_category_id_fk",
+          "tableFrom": "category_parameter",
+          "columnsFrom": [
+            "category_id"
+          ],
+          "tableTo": "category",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "category_parameter_parameter_id_parameter_id_fk": {
+          "name": "category_parameter_parameter_id_parameter_id_fk",
+          "tableFrom": "category_parameter",
+          "columnsFrom": [
+            "parameter_id"
+          ],
+          "tableTo": "parameter",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "category_parameter_category_id_parameter_id_pk": {
+          "name": "category_parameter_category_id_parameter_id_pk",
+          "columns": [
+            "category_id",
+            "parameter_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "category_parameter_read": {
+          "name": "category_parameter_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "catalog.component": {
+      "name": "component",
+      "schema": "catalog",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "component_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "catalog",
+            "type": "always"
+          }
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "part_number": {
+          "name": "part_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "part_number_key": {
+          "name": "part_number_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "type": "stored",
+            "as": "upper(regexp_replace(replace(part_number, ',', '.'), '(?<!\\d)\\.|\\.(?!\\d)|[^A-Za-z0-9.]', '', 'g'))"
+          }
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "manufacturer_id": {
+          "name": "manufacturer_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visibility": {
+          "name": "visibility",
+          "type": "visibility",
+          "typeSchema": "catalog",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'public'"
+        },
+        "published_revision_id": {
+          "name": "published_revision_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "search_text": {
+          "name": "search_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "search": {
+          "name": "search",
+          "type": "tsvector",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''::tsvector"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "component_category": {
+          "name": "component_category",
+          "columns": [
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "component_search": {
+          "name": "component_search",
+          "columns": [
+            {
+              "expression": "search",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "gin",
+          "concurrently": false
+        },
+        "component_search_text": {
+          "name": "component_search_text",
+          "columns": [
+            {
+              "expression": "search_text",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "gin_trgm_ops"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "gin",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "component_category_id_category_id_fk": {
+          "name": "component_category_id_category_id_fk",
+          "tableFrom": "component",
+          "columnsFrom": [
+            "category_id"
+          ],
+          "tableTo": "category",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "component_manufacturer_id_manufacturer_id_fk": {
+          "name": "component_manufacturer_id_manufacturer_id_fk",
+          "tableFrom": "component",
+          "columnsFrom": [
+            "manufacturer_id"
+          ],
+          "tableTo": "manufacturer",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "component_created_by_user_id_fk": {
+          "name": "component_created_by_user_id_fk",
+          "tableFrom": "component",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "tableTo": "user",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "component_published_revision": {
+          "name": "component_published_revision",
+          "tableFrom": "component",
+          "columnsFrom": [
+            "published_revision_id",
+            "id"
+          ],
+          "tableTo": "revision",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id",
+            "component_id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "component_slug_unique": {
+          "name": "component_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "nullsNotDistinct": false
+        },
+        "component_part_number": {
+          "name": "component_part_number",
+          "columns": [
+            "manufacturer_id",
+            "part_number_key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "component_read": {
+          "name": "component_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "(select auth.is_staff()) or (published_revision_id is not null and (visibility = 'public' or (select auth.actor_role()) is not null))"
+        },
+        "component_create": {
+          "name": "component_create",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "catalog_app"
+          ],
+          "withCheck": "(select auth.is_staff()) and created_by = (select auth.actor_id()) and published_revision_id is null"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "catalog.manufacturer": {
+      "name": "manufacturer",
+      "schema": "catalog",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "manufacturer_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "catalog",
+            "type": "always"
+          }
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "manufacturer_slug_unique": {
+          "name": "manufacturer_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "manufacturer_read": {
+          "name": "manufacturer_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "catalog.parameter": {
+      "name": "parameter",
+      "schema": "catalog",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "parameter_kind",
+          "typeSchema": "catalog",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit": {
+          "name": "unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "preference": {
+          "name": "preference",
+          "type": "preference",
+          "typeSchema": "catalog",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'none'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "parameter_key_unique": {
+          "name": "parameter_key_unique",
+          "columns": [
+            "key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "parameter_read": {
+          "name": "parameter_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {
+        "parameter_key_free": {
+          "name": "parameter_key_free",
+          "value": "key not in ('kategorie', 'q', 'hersteller', 'sortierung', 'seite', 'teil')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "catalog.parameter_option": {
+      "name": "parameter_option",
+      "schema": "catalog",
+      "columns": {
+        "parameter_id": {
+          "name": "parameter_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "parameter_option_parameter_id_parameter_id_fk": {
+          "name": "parameter_option_parameter_id_parameter_id_fk",
+          "tableFrom": "parameter_option",
+          "columnsFrom": [
+            "parameter_id"
+          ],
+          "tableTo": "parameter",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "parameter_option_parameter_id_key_pk": {
+          "name": "parameter_option_parameter_id_key_pk",
+          "columns": [
+            "parameter_id",
+            "key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "parameter_option_read": {
+          "name": "parameter_option_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "catalog.procurement": {
+      "name": "procurement",
+      "schema": "catalog",
+      "columns": {
+        "component_id": {
+          "name": "component_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "price_cents": {
+          "name": "price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lead_time_weeks": {
+          "name": "lead_time_weeks",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "procurement_component_id_component_id_fk": {
+          "name": "procurement_component_id_component_id_fk",
+          "tableFrom": "procurement",
+          "columnsFrom": [
+            "component_id"
+          ],
+          "tableTo": "component",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "procurement_read": {
+          "name": "procurement_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "(select auth.is_staff())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "catalog.revision": {
+      "name": "revision",
+      "schema": "catalog",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "revision_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "catalog",
+            "type": "always"
+          }
+        },
+        "component_id": {
+          "name": "component_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "revision_status",
+          "typeSchema": "catalog",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "change_note": {
+          "name": "change_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "author_id": {
+          "name": "author_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reviewer_id": {
+          "name": "reviewer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "review_comment": {
+          "name": "review_comment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "submitted_at": {
+          "name": "submitted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "revision_one_open": {
+          "name": "revision_one_open",
+          "columns": [
+            {
+              "expression": "component_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "status in ('draft', 'in_review')",
+          "concurrently": false
+        },
+        "revision_one_published": {
+          "name": "revision_one_published",
+          "columns": [
+            {
+              "expression": "component_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "status = 'published'",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "revision_author_id_user_id_fk": {
+          "name": "revision_author_id_user_id_fk",
+          "tableFrom": "revision",
+          "columnsFrom": [
+            "author_id"
+          ],
+          "tableTo": "user",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "revision_reviewer_id_user_id_fk": {
+          "name": "revision_reviewer_id_user_id_fk",
+          "tableFrom": "revision",
+          "columnsFrom": [
+            "reviewer_id"
+          ],
+          "tableTo": "user",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "revision_component": {
+          "name": "revision_component",
+          "tableFrom": "revision",
+          "columnsFrom": [
+            "component_id"
+          ],
+          "tableTo": "component",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "revision_number": {
+          "name": "revision_number",
+          "columns": [
+            "component_id",
+            "number"
+          ],
+          "nullsNotDistinct": false
+        },
+        "revision_of_component": {
+          "name": "revision_of_component",
+          "columns": [
+            "id",
+            "component_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "revision_read": {
+          "name": "revision_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "(select auth.is_staff()) or (status = 'published' and component_id in (select id from catalog.component))"
+        },
+        "revision_create": {
+          "name": "revision_create",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "catalog_app"
+          ],
+          "withCheck": "(select auth.is_staff()) and author_id = (select auth.actor_id()) and status = 'draft'"
+        },
+        "revision_edit": {
+          "name": "revision_edit",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "(select auth.is_staff()) and author_id = (select auth.actor_id()) and status = 'draft'",
+          "withCheck": "(select auth.is_staff()) and author_id = (select auth.actor_id()) and status = 'draft'"
+        }
+      },
+      "checkConstraints": {
+        "revision_four_eyes": {
+          "name": "revision_four_eyes",
+          "value": "reviewer_id is distinct from author_id"
+        },
+        "revision_reviewed": {
+          "name": "revision_reviewed",
+          "value": "status not in ('published', 'superseded') or reviewer_id is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "catalog.revision_value": {
+      "name": "revision_value",
+      "schema": "catalog",
+      "columns": {
+        "revision_id": {
+          "name": "revision_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parameter_id": {
+          "name": "parameter_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "min": {
+          "name": "min",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "typ": {
+          "name": "typ",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max": {
+          "name": "max",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "option_key": {
+          "name": "option_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "condition": {
+          "name": "condition",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "low": {
+          "name": "low",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false,
+          "generated": {
+            "type": "stored",
+            "as": "coalesce(min, typ)"
+          }
+        },
+        "high": {
+          "name": "high",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false,
+          "generated": {
+            "type": "stored",
+            "as": "coalesce(max, typ)"
+          }
+        }
+      },
+      "indexes": {
+        "revision_value_parameter": {
+          "name": "revision_value_parameter",
+          "columns": [
+            {
+              "expression": "parameter_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "revision_value_revision_id_revision_id_fk": {
+          "name": "revision_value_revision_id_revision_id_fk",
+          "tableFrom": "revision_value",
+          "columnsFrom": [
+            "revision_id"
+          ],
+          "tableTo": "revision",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "revision_value_parameter_id_parameter_id_fk": {
+          "name": "revision_value_parameter_id_parameter_id_fk",
+          "tableFrom": "revision_value",
+          "columnsFrom": [
+            "parameter_id"
+          ],
+          "tableTo": "parameter",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "revision_value_option": {
+          "name": "revision_value_option",
+          "tableFrom": "revision_value",
+          "columnsFrom": [
+            "parameter_id",
+            "option_key"
+          ],
+          "tableTo": "parameter_option",
+          "schemaTo": "catalog",
+          "columnsTo": [
+            "parameter_id",
+            "key"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "revision_value_revision_id_parameter_id_pk": {
+          "name": "revision_value_revision_id_parameter_id_pk",
+          "columns": [
+            "revision_id",
+            "parameter_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "revision_value_read": {
+          "name": "revision_value_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "(select auth.is_staff()) or revision_id in (select published_revision_id from catalog.component)"
+        },
+        "revision_value_write": {
+          "name": "revision_value_write",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "catalog_app"
+          ],
+          "withCheck": "revision_id in (select id from catalog.revision where (select auth.is_staff()) and author_id = (select auth.actor_id()) and status = 'draft')"
+        },
+        "revision_value_clear": {
+          "name": "revision_value_clear",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "catalog_app"
+          ],
+          "using": "revision_id in (select id from catalog.revision where (select auth.is_staff()) and author_id = (select auth.actor_id()) and status = 'draft')"
+        }
+      },
+      "checkConstraints": {
+        "revision_value_filled": {
+          "name": "revision_value_filled",
+          "value": "(num_nonnulls(min, typ, max) > 0) <> (option_key is not null)"
+        },
+        "revision_value_ordered": {
+          "name": "revision_value_ordered",
+          "value": "min <= typ and typ <= max and min <= max"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "auth.user_role": {
+      "name": "user_role",
+      "schema": "auth",
+      "values": [
+        "reader",
+        "editor",
+        "reviewer"
+      ]
+    },
+    "catalog.parameter_kind": {
+      "name": "parameter_kind",
+      "schema": "catalog",
+      "values": [
+        "number",
+        "range",
+        "option"
+      ]
+    },
+    "catalog.preference": {
+      "name": "preference",
+      "schema": "catalog",
+      "values": [
+        "higher",
+        "lower",
+        "none"
+      ]
+    },
+    "catalog.revision_status": {
+      "name": "revision_status",
+      "schema": "catalog",
+      "values": [
+        "draft",
+        "in_review",
+        "published",
+        "superseded"
+      ]
+    },
+    "catalog.visibility": {
+      "name": "visibility",
+      "schema": "catalog",
+      "values": [
+        "public",
+        "internal"
+      ]
+    }
+  },
+  "schemas": {
+    "auth": "auth",
+    "catalog": "catalog"
+  },
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

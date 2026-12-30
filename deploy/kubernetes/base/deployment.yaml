@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: komponentenkatalog
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app: komponentenkatalog }
+  template:
+    metadata:
+      labels: { app: komponentenkatalog }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: komponentenkatalog }
+      containers:
+        - name: app
+          image: komponentenkatalog:VERSION
+          ports:
+            - { name: http, containerPort: 3000 }
+          envFrom:
+            - configMapRef: { name: komponentenkatalog }
+            # DATABASE_APP_URL, DATABASE_AUTH_URL, BETTER_AUTH_SECRET, OIDC_CLIENT_SECRET
+            - secretRef: { name: komponentenkatalog }
+          startupProbe:
+            httpGet: { path: /api/health/live, port: http }
+            periodSeconds: 1
+            failureThreshold: 60
+          # includes the database, liveness does not
+          readinessProbe:
+            httpGet: { path: /api/health/ready, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: { path: /api/health/live, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          lifecycle:
+            # until the pod is out of the service
+            preStop:
+              sleep: { seconds: 5 }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: cache, mountPath: /app/.next/cache }
+      volumes:
+        - name: cache
+          emptyDir: {}

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: visitor
+spec:
+  restartPolicy: Never
+  containers:
+    - name: visitor
+      image: ghcr.io/couragesean/komponentenkatalog:1.0.0
+      command: [node, /visitor/visitor.mjs, "http://komponentenkatalog/", "60"]
+      volumeMounts:
+        - { name: script, mountPath: /visitor }
+  volumes:
+    - name: script
+      configMap: { name: visitor }

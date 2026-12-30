@@ -1,0 +1,13 @@
+namespace: komponentenkatalog-staging
+resources:
+  - ../base
+  - ingress.yaml
+images:
+  - name: komponentenkatalog
+    newName: ghcr.io/couragesean/komponentenkatalog
+configMapGenerator:
+  - name: komponentenkatalog
+    literals:
+      - BETTER_AUTH_URL=https://katalog-staging.example.org
+      - OIDC_ISSUER=https://keycloak.example.org/realms/institut
+      - OIDC_CLIENT_ID=komponentenkatalog

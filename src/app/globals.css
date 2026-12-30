@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* shadcn/ui */
+@custom-variant data-checked (&:where([data-state="checked"]));
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #14212b;
+  --color-panel: #f1f4f4;
+  --color-muted: #f1f4f4;
+  --color-muted-foreground: #50616b;
+  --color-border: #d2dadd;
+  --color-input: #7c8c95;
+  --color-primary: #0b5c74;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e2edf0;
+  --color-secondary-foreground: #14212b;
+  --color-destructive: #b3261e;
+  --color-ring: #0b5c74;
+  /* selected, best value, changed */
+  --color-highlight: #ffe14d;
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans--font-variation-settings: "wdth" 100;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: light;
+    scroll-padding-top: 5rem;
+  }
+
+  html:has(#auswahl) {
+    scroll-padding-bottom: 9rem;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}

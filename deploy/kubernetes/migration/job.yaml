@@ -1,0 +1,28 @@
+# started by deploy/rollout.sh
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: komponentenkatalog-migration
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 600
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: migrate
+          image: komponentenkatalog-migrate:VERSION
+          envFrom:
+            - secretRef: { name: komponentenkatalog-owner }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }

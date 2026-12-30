@@ -1,0 +1,5 @@
+resources:
+  - job.yaml
+images:
+  - name: komponentenkatalog-migrate
+    newName: ghcr.io/couragesean/komponentenkatalog-migrate

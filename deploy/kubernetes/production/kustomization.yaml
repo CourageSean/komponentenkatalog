@@ -1,0 +1,16 @@
+namespace: komponentenkatalog-production
+resources:
+  - ../base
+  - ingress.yaml
+images:
+  - name: komponentenkatalog
+    newName: ghcr.io/couragesean/komponentenkatalog
+configMapGenerator:
+  - name: komponentenkatalog
+    literals:
+      - BETTER_AUTH_URL=https://katalog.example.org
+      - OIDC_ISSUER=https://keycloak.example.org/realms/institut
+      - OIDC_CLIENT_ID=komponentenkatalog
+replicas:
+  - name: komponentenkatalog
+    count: 3

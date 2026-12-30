@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: database
+spec:
+  selector:
+    matchLabels: { app: database }
+  template:
+    metadata:
+      labels: { app: database }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18-alpine
+          env:
+            - { name: POSTGRES_PASSWORD, value: postgres }
+          readinessProbe:
+            exec: { command: [pg_isready, -h, 127.0.0.1, -d, catalog] }
+            periodSeconds: 2
+          volumeMounts:
+            - { name: roles, mountPath: /setup }
+            - { name: setup, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: roles
+          configMap: { name: database, items: [{ key: roles.sql, path: roles.sql }] }
+        - name: setup
+          configMap: { name: database, items: [{ key: local.sh, path: local.sh }] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: database
+spec:
+  selector: { app: database }
+  ports:
+    - port: 5432

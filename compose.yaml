@@ -1,0 +1,39 @@
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - ./deploy/postgres/roles.sql:/setup/roles.sql:ro
+      - ./deploy/postgres/local.sh:/docker-entrypoint-initdb.d/local.sh:ro
+      - database:/var/lib/postgresql
+    healthcheck:
+      # via TCP, the socket is already open during setup
+      test: pg_isready -h 127.0.0.1 -U postgres -d catalog
+      interval: 2s
+      retries: 30
+
+  migrate:
+    build: { context: ., target: migrate }
+    command: sh -c "bun scripts/migrate.js && bun scripts/seed.js"
+    environment:
+      DATABASE_OWNER_URL: postgres://catalog_owner:catalog_owner@database/catalog
+      DEMO_PASSWORD: demo-passwort
+    depends_on:
+      database: { condition: service_healthy }
+
+  app:
+    build: { context: ., target: app }
+    environment:
+      DATABASE_APP_URL: postgres://catalog_app:catalog_app@database/catalog
+      DATABASE_AUTH_URL: postgres://catalog_auth:catalog_auth@database/catalog
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-development-secret-development-secret}
+      DEMO_PASSWORD: demo-passwort
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  database:

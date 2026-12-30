@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: seed
+spec:
+  restartPolicy: Never
+  containers:
+    - name: seed
+      image: ghcr.io/couragesean/komponentenkatalog-migrate:1.0.0
+      command: [bun, scripts/seed.js, --size, "100"]
+      envFrom:
+        - secretRef: { name: komponentenkatalog-owner }
