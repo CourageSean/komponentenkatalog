@@ -102,6 +102,21 @@ test.describe('search', () => {
   })
 })
 
+test('sorting with the keyboard', async ({ page }) => {
+  await page.goto('/?kategorie=modulatoren')
+  const sort = page.getByRole('combobox', { name: 'Sortieren nach' })
+  await expect(sort).toHaveText('Bezeichnung')
+  await sort.press('Enter')
+  await page.getByRole('option', { name: 'Einfügedämpfung, niedrigste zuerst' }).press('Enter')
+  await expect(page).toHaveURL('/?kategorie=modulatoren&sortierung=einfuegedaempfung')
+  await expect(sort).toHaveText('Einfügedämpfung, niedrigste zuerst')
+  await expect(sort).toBeFocused()
+
+  await sort.click()
+  await page.getByRole('option', { name: 'Bezeichnung' }).click()
+  await expect(page).toHaveURL('/?kategorie=modulatoren')
+})
+
 test.describe('comparison', () => {
   test('marks the best guaranteed value', async ({ page }) => {
     await page.goto('/?kategorie=modulatoren&sortierung=einfuegedaempfung')

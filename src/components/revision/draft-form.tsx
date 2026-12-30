@@ -8,9 +8,19 @@ import type { CategoryParameter } from '@/catalog/model'
 import type { Revision } from '@/catalog/revision'
 import { formatNumber } from '@/catalog/units'
 import { describedBy, FormField } from '@/components/form-field'
+import { OptionSelect } from '@/components/option-select'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { formatTime } from '@/lib/format'
 import { discardRevision, type FormState, saveRevision } from '@/server/revision-actions'
@@ -20,7 +30,7 @@ export function DraftForm({ revision, parameters }: { revision: Revision; parame
   const [state, save, isSaving] = useActionState(saveRevision.bind(null, slug, number), {})
   const [discarded, discard, isDiscarding] = useActionState(() => discardRevision(slug, number), {})
   const isPending = isSaving || isDiscarding
-  const problems = Object.keys(state.problems ?? {}).length
+  const hasProblems = Object.keys(state.problems ?? {}).length > 0
 
   const text = (name: 'title' | 'summary' | 'changeNote') => ({
     id: name,
@@ -60,13 +70,9 @@ export function DraftForm({ revision, parameters }: { revision: Revision; parame
         </div>
       </section>
 
-      {(state.message || discarded.message || problems > 0) && (
+      {(state.message || discarded.message || hasProblems) && (
         <p role="alert" className="text-destructive">
-          {state.message ??
-            discarded.message ??
-            (problems === 1
-              ? 'Eine Angabe fehlt oder ist nicht lesbar.'
-              : `${problems} Angaben fehlen oder sind nicht lesbar.`)}
+          {state.message ?? discarded.message ?? 'Bitte die markierten Angaben prüfen.'}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
@@ -79,17 +85,25 @@ export function DraftForm({ revision, parameters }: { revision: Revision; parame
         <p role="status" className="text-muted-foreground text-sm">
           {state.savedAt && `Gespeichert um ${formatTime(state.savedAt)} Uhr`}
         </p>
-        <Button
-          type="button"
-          variant="destructive"
-          disabled={isPending}
-          className="ml-auto"
-          onClick={() => {
-            if (window.confirm('Entwurf verwerfen?')) startTransition(discard)
-          }}
-        >
-          Entwurf verwerfen
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button type="button" variant="destructive" disabled={isPending} className="ml-auto">
+              Entwurf verwerfen
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogTitle>Entwurf verwerfen?</AlertDialogTitle>
+            {!revision.previous && (
+              <AlertDialogDescription>Die neue Komponente wird mit gelöscht.</AlertDialogDescription>
+            )}
+            <AlertDialogFooter>
+              <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+              <AlertDialogAction variant="destructive" onClick={() => startTransition(discard)}>
+                Verwerfen
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </form>
   )
@@ -135,14 +149,11 @@ function SpecFields({
         {required && ' *'}
       </span>
       {kind === 'option' ? (
-        <NativeSelect {...field('option')} className="col-span-4">
-          <option value="">Keine Angabe</option>
-          {options.map(({ key, label }) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </NativeSelect>
+        <OptionSelect
+          {...field('option')}
+          options={[{ value: '', label: 'Keine Angabe' }, ...options.map(({ key, label }) => ({ value: key, label }))]}
+          className="col-span-4"
+        />
       ) : (
         <>
           {(['min', 'typ', 'max'] as const).map((column) =>

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './people'
+import { choose, expect, test } from './people'
 
 async function openPart(page: Page, category: string, index: number) {
   await page.goto(`/?kategorie=${category}`)
@@ -20,13 +20,13 @@ test('edit, return, resubmit, publish', async ({ page, editor, reviewer }) => {
   const revision = new URL(editor.url()).pathname
 
   await test.step('a change note is required', async () => {
-    await editor.getByLabel('Bauform, Auswahl').selectOption('Chip auf Träger')
+    await choose(editor, 'Bauform, Auswahl', 'Chip auf Träger')
     await editor.getByLabel('3-dB-Bandbreite, typ.').fill('0,123 THz')
     await editor.getByLabel('3-dB-Bandbreite, min.').fill('120')
     await editor.getByRole('button', { name: 'Zur Freigabe geben' }).click()
     await expect(editor.getByLabel('Änderungsnotiz')).toHaveAccessibleDescription('Bitte eine Änderungsnotiz eingeben.')
     await expect(editor.getByLabel('3-dB-Bandbreite, typ.')).toHaveValue('0,123 THz')
-    await expect(editor.getByLabel('Bauform, Auswahl')).toHaveValue('traeger')
+    await expect(editor.getByLabel('Bauform, Auswahl')).toHaveText('Chip auf Träger')
   })
 
   await test.step('submit', async () => {
@@ -39,6 +39,7 @@ test('edit, return, resubmit, publish', async ({ page, editor, reviewer }) => {
   await test.step('reviewer returns it with a comment', async () => {
     await reviewer.goto(revision)
     await expect(reviewer.getByRole('row', { name: /3-dB-Bandbreite/ })).toContainText('min. 120, typ. 123 GHz')
+    await expect(reviewer.getByRole('row', { name: /Bauform/ })).toContainText('Chip auf Träger')
     await reviewer.getByRole('button', { name: 'Zurückgeben' }).click()
     const comment = reviewer.getByLabel('Grund der Rückgabe')
     await expect(comment).toHaveAccessibleDescription('Bitte einen Grund angeben.')
@@ -91,18 +92,23 @@ test('conflict between two tabs', async ({ editor }) => {
   await expect(editor.getByRole('main').getByRole('alert')).toContainText('Der Stand hat sich inzwischen geändert.')
   await expect(editor.getByLabel('Bezeichnung')).toHaveValue('Geändert im ersten Tab')
 
-  editor.once('dialog', (dialog) => dialog.accept())
   await second.close()
   await editor.reload()
   await editor.getByRole('button', { name: 'Entwurf verwerfen' }).click()
+  await editor.getByRole('alertdialog').getByRole('button', { name: 'Verwerfen' }).click()
   await expect(editor).toHaveURL('/redaktion')
 })
 
 test('new part and duplicate part number', async ({ page, editor }) => {
+  await editor.goto('/redaktion/neu')
+  await editor.getByRole('button', { name: 'Anlegen' }).click()
+  await expect(editor.getByRole('main').getByRole('alert')).toBeVisible()
+  await expect(editor.getByLabel('Kategorie')).toHaveAccessibleDescription('Bitte auswählen.')
+
   async function add(partNumber: string) {
     await editor.goto('/redaktion/neu')
-    await editor.getByLabel('Kategorie').selectOption('Photodetektor')
-    await editor.getByLabel('Hersteller').selectOption('Isarwelle')
+    await choose(editor, 'Kategorie', 'Photodetektor')
+    await choose(editor, 'Hersteller', 'Isarwelle')
     await editor.getByLabel('Teilenummer').fill(partNumber)
     await editor.getByLabel('Bezeichnung').fill('InGaAs-Photodiode 145 GHz')
     await editor.getByRole('button', { name: 'Anlegen' }).click()
@@ -116,7 +122,7 @@ test('new part and duplicate part number', async ({ page, editor }) => {
 
   await add('is pd145a')
   await expect(editor.getByRole('main').getByRole('alert')).toContainText('gibt es bei diesem Hersteller schon')
-  await expect(editor.getByLabel('Hersteller')).toHaveValue('isarwelle')
+  await expect(editor.getByLabel('Hersteller')).toHaveText('Isarwelle')
 
   await editor.getByRole('banner').getByRole('link', { name: 'Redaktion' }).click()
   await editor.getByRole('link', { name: 'Neue Komponente' }).click()

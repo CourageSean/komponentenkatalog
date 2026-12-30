@@ -8,6 +8,11 @@ export async function signIn(page: Page, role: keyof typeof NAMES) {
   await expect(page.getByRole('banner')).toContainText(NAMES[role])
 }
 
+export async function choose(page: Page, label: string, option: string) {
+  await page.getByLabel(label).click()
+  await page.getByRole('option', { name: option }).click()
+}
+
 async function open(browser: Browser, role: keyof typeof NAMES) {
   const context = await browser.newContext()
   const page = await context.newPage()

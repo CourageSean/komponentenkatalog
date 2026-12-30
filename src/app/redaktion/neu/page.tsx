@@ -25,8 +25,8 @@ async function NewPart() {
   const { categories, manufacturers } = await getDictionary()
   return (
     <NewPartForm
-      categories={categories.map(({ slug, singular }) => ({ slug, name: singular }))}
-      manufacturers={manufacturers.map(({ slug, name }) => ({ slug, name }))}
+      categories={categories.map(({ slug, singular }) => ({ value: slug, label: singular }))}
+      manufacturers={manufacturers.map(({ slug, name }) => ({ value: slug, label: name }))}
     />
   )
 }

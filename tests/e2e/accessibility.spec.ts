@@ -2,9 +2,10 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect, test } from './people'
 
-async function expectAccessible(page: Page) {
+async function expectAccessible(page: Page, area = 'html') {
   await expect(page).toHaveTitle(/./)
   const { violations } = await new AxeBuilder({ page })
+    .include(area)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
   const summary = violations.map(({ id, nodes }) => ({ id, where: nodes.map(({ target }) => target.join(' ')) }))
@@ -93,7 +94,13 @@ test('revisions and new part', async ({ reviewer, editor }) => {
     .click()
   await expect(editor.getByRole('button', { name: 'Zur Freigabe geben' })).toBeVisible()
   await expectAccessible(editor)
+  await editor.getByRole('button', { name: 'Entwurf verwerfen' }).click()
+  await expect(editor.getByRole('alertdialog')).toBeVisible()
+  await expectAccessible(editor, '[role=alertdialog]')
   await editor.goto('/redaktion/neu')
   await expect(editor.getByLabel('Teilenummer')).toBeVisible()
   await expectAccessible(editor)
+  await editor.getByLabel('Kategorie').click()
+  await expect(editor.getByRole('option', { name: 'Photodetektor' })).toBeVisible()
+  await expectAccessible(editor, '[role=listbox]')
 })
