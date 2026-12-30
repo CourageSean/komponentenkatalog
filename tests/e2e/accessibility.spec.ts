@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from './people'
 
 async function expectAccessible(page: Page) {
+  await expect(page).toHaveTitle(/./)
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
@@ -69,6 +70,7 @@ test('datasheet and comparison', async ({ page }) => {
   await expect(page).toHaveTitle('Photodetektoren | Komponentenkatalog')
   await expectAccessible(page)
   await page.getByRole('link', { name: '3 Komponenten vergleichen' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vergleich')
   await expect(page.getByRole('row', { name: /3-dB-Bandbreite/ })).toBeVisible()
   await expectAccessible(page)
   await page.getByRole('columnheader').getByRole('link').first().click()
